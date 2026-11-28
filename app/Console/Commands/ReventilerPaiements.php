@@ -34,7 +34,7 @@ class ReventilerPaiements extends Command
             // Les paiements annulés ne partent plus vers Sage X3 : inutile de
             // les ventiler.
             ->where(function ($q) {
-                $q->whereNull('statut')->orWhere('statut', '<>', 2);
+                $q->whereNull('paiements.statut')->orWhere('paiements.statut', '<>', 2);
             })
             ->whereNotExists(function ($sub) {
                 $sub->select(DB::raw(1))

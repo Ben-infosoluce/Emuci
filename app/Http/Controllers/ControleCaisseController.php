@@ -183,7 +183,7 @@ class ControleCaisseController extends Controller
 
         $query = DB::table('paiements')
             ->where(function ($q) {
-                $q->whereNull('statut')->orWhere('statut', '<>', 2);
+                $q->whereNull('paiements.statut')->orWhere('paiements.statut', '<>', 2);
             });
 
         // Filtrage par période

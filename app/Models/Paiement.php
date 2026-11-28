@@ -22,7 +22,7 @@ class Paiement extends Model
     public function scopeActifs($query)
     {
         return $query->where(function ($q) {
-            $q->whereNull('statut')->orWhere('statut', '<>', 2);
+            $q->whereNull('paiements.statut')->orWhere('paiements.statut', '<>', 2);
         });
     }
 
