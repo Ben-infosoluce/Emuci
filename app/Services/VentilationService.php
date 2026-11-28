@@ -19,6 +19,18 @@ use Illuminate\Support\Facades\DB;
 class VentilationService
 {
     /**
+     * Cache mémoire du catalogue (id detail_type_services -> articles).
+     * Le catalogue est statique : le charger une fois par processus évite des
+     * milliers de requêtes lors de la re-ventilation de l'historique.
+     *
+     * @var array<int, Collection>
+     */
+    private static array $catalogCache = [];
+
+    /** @var array<string, int|null> */
+    private static array $serviceIdCache = [];
+
+    /**
      * Ancien mapping service (detail_type_services.id) -> article X3.
      * Il reste utilisé pour les services non ventilés et les paiements historiques.
      */
@@ -49,11 +61,15 @@ class VentilationService
             return collect();
         }
 
-        return BillingArticle::query()
-            ->where('detail_type_service_id', $detailTypeServiceId)
-            ->where('actif', true)
-            ->orderBy('id')
-            ->get();
+        if (!array_key_exists($detailTypeServiceId, self::$catalogCache)) {
+            self::$catalogCache[$detailTypeServiceId] = BillingArticle::query()
+                ->where('detail_type_service_id', $detailTypeServiceId)
+                ->where('actif', true)
+                ->orderBy('id')
+                ->get();
+        }
+
+        return self::$catalogCache[$detailTypeServiceId];
     }
 
     /**
@@ -451,9 +467,12 @@ class VentilationService
 
     private function serviceId(string $code): ?int
     {
-        $id = DB::table('detail_type_services')->where('code', $code)->value('id');
+        if (!array_key_exists($code, self::$serviceIdCache)) {
+            $id = DB::table('detail_type_services')->where('code', $code)->value('id');
+            self::$serviceIdCache[$code] = $id ? (int) $id : null;
+        }
 
-        return $id ? (int) $id : null;
+        return self::$serviceIdCache[$code];
     }
 
     private function genreCategory(?string $genre): string
