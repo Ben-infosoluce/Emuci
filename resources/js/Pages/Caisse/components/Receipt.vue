@@ -259,14 +259,9 @@ const isPrimoEspece = props.dossier?.type === 'PRIMO-ESPECE';
 const isModification = props.dossier?.type === 'MODIFICATION';
 
 // ── Montants réellement encaissés ───────────────────────────────────────────
-// Les lignes de paiement (paiement_lignes) sont la source de vérité : elles
-// permettent à un reçu historique de conserver son montant même après un
-// changement de tarif. On retombe sur l'ancien calcul si elles n'existent pas.
-const paiementLignes = computed(() => props.paiementLignes || []);
-const paiementLignesLier = computed(() => props.paiementLignes_lier || []);
-const hasPaiementLignes = computed(() =>
-    paiementLignes.value.length > 0 || paiementLignesLier.value.length > 0
-);
+// Le montant affiché en pied de reçu reste celui réellement encaissé. Le
+// détail visible par le client est le détail des services (paiement.description),
+// jamais la ventilation comptable conservée pour Sage X3.
 
 // ── Annulation du paiement ──────────────────────────────────────────────────
 const annulationOpen = ref(false);
@@ -317,11 +312,6 @@ const paiementNet = computed(() => {
     if (paiementMontant.value === null) return null;
     return Math.max(0, paiementMontant.value - timbreTotal.value);
 });
-
-const lignesVersItems = (lignes) => lignes.map(ligne => ({
-    name: `${ligne.libelle || ligne.article_code} (${ligne.article_code})`,
-    amount: Number(ligne.montant_ttc) || 0,
-}));
 
 // Détail historique du paiement (avant ventilation) : repli pour les reçus
 // antérieurs à la création de paiement_lignes. Les montants y sont ceux
@@ -403,26 +393,24 @@ const items = computed(() => {
     // ── Cas PRIMO-ESPECE : ventilation PRIM1 / PRIM2 / PRIM3 ──
     // Même logique que RELICA-PRIMO mais rien n'a été déjà réglé, on facture la totalité.
     if (isPrimoEspece) {
-        // Montants réellement encaissés (reçus historiques inclus).
-        if (hasPaiementLignes.value) {
-            return [
-                ...lignesVersItems(paiementLignes.value),
-                ...lignesVersItems(paiementLignesLier.value),
-            ];
+        // Le reçu client affiche les services facturés, jamais le détail
+        // comptable de la ventilation (réservé à Sage X3).
+        if (paiementDescription.value.length || paiementDescriptionLier.value.length) {
+            return descriptionVersItems([
+                ...paiementDescription.value,
+                ...paiementDescriptionLier.value,
+            ]);
         }
 
-        if (paiementDescription.value.length) {
-            return descriptionVersItems(paiementDescription.value);
-        }
-
-        const primoItem = (props.detailTypeServices || [])
-            .find(item => Array.isArray(item?.ventilation) && item.ventilation.length);
-
-        if (primoItem) {
-            return primoItem.ventilation.map(ligne => ({
-                name: `${ligne.libelle} (${ligne.code})`,
-                amount: Number(ligne.montant_ttc) || 0,
+        const primoItems = (props.detailTypeServices || [])
+            .filter(item => Number(item?.montant) !== 0)
+            .map(item => ({
+                name: item.element_facturation || 'Service',
+                amount: Number(item?.montant) || 0,
             }));
+
+        if (primoItems.length) {
+            return primoItems;
         }
 
         return [
@@ -439,15 +427,9 @@ const items = computed(() => {
     }
 
     // ── Cas standard ──
-    // Montants réellement encaissés (reçus historiques inclus).
-    if (hasPaiementLignes.value) {
-        return [
-            ...lignesVersItems(paiementLignes.value),
-            ...lignesVersItems(paiementLignesLier.value),
-        ];
-    }
-
     // Repli : détail du paiement (avant ventilation), montants encaissés.
+    // C'est la seule source affichée au client : la ventilation comptable
+    // (paiement_lignes) reste en base pour Sage X3 mais n'apparaît pas ici.
     if (paiementDescription.value.length || paiementDescriptionLier.value.length) {
         return descriptionVersItems([
             ...paiementDescription.value,
@@ -463,19 +445,12 @@ const items = computed(() => {
         });
     }
     result.push(
-        ...tableauFusionne.flatMap(item => {
-            if (Array.isArray(item?.ventilation) && item.ventilation.length) {
-                return item.ventilation.map(ligne => ({
-                    name: `${ligne.libelle} (${ligne.code})`,
-                    amount: Number(ligne.montant_ttc) || 0,
-                }));
-            }
-
-            return [{
-                name: item.element_facturation,
-                amount: parseFloat(item?.montant || 0),
-            }];
-        })
+        ...tableauFusionne
+            .filter(item => Number(item?.montant) !== 0)
+            .map(item => ({
+                name: item.element_facturation || 'Service',
+                amount: Number(item?.montant || 0),
+            }))
     );
     return result;
 });
