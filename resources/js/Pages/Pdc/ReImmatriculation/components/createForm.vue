@@ -72,7 +72,8 @@
                                     <FormLabel>N° d'immatriculation diplomatique</FormLabel>
                                     <FormControl>
                                         <Input placeholder="AA1905-CI" v-bind="componentField"
-                                            autocomplete="numeroDiplomatique" v-model="form.numeroDiplomatique" />
+                                            autocomplete="numeroDiplomatique" maxlength="10"
+                                            v-model="form.numeroDiplomatique" />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -1484,11 +1485,11 @@ const formSchema = toTypedSchema(z.object({
                 }
 
                 // Si c'est le bon service → validation obligatoire
-                return typeof val === "string" && val.length >= 3 && val.length <= 6;
+                return typeof val === "string" && val.length >= 3 && val.length <= 10;
             },
             {
                 message:
-                    "Le numéro diplomatique doit contenir entre 3 et 6 caractères.",
+                    "Le numéro diplomatique doit contenir entre 3 et 10 caractères.",
             }
         ),
 
