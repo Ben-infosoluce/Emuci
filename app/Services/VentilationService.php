@@ -30,6 +30,9 @@ class VentilationService
     /** @var array<string, int|null> */
     private static array $serviceIdCache = [];
 
+    /** @var array<int, string|null> */
+    private static array $detailCodeCache = [];
+
     /**
      * Ancien mapping service (detail_type_services.id) -> article X3.
      * Il reste utilisé pour les services non ventilés et les paiements historiques.
@@ -393,7 +396,35 @@ class VentilationService
             return $isRemorque ? 'PREM03' : ($isMoto ? 'PREM02' : 'PREM01');
         }
 
-        return self::LEGACY_ARTICLE_BY_DETAIL[$detailId] ?? 'ARTICLE01';
+        if ($detailId !== null && isset(self::LEGACY_ARTICLE_BY_DETAIL[$detailId])) {
+            return self::LEGACY_ARTICLE_BY_DETAIL[$detailId];
+        }
+
+        // Services sans catalogue de ventilation : on utilise leur code métier
+        // (ex. MORE1 / MORE2 pour les modifications post-immatriculation).
+        if ($detailId) {
+            $code = $this->detailTypeServiceCode($detailId);
+
+            if ($code !== null && $code !== '') {
+                return $code;
+            }
+        }
+
+        return 'ARTICLE01';
+    }
+
+    /**
+     * Code métier d'un service (colonne `detail_type_services.code`), mis en
+     * cache pour éviter une requête par ligne lors des re-ventilations.
+     */
+    private function detailTypeServiceCode(int $detailId): ?string
+    {
+        if (!array_key_exists($detailId, self::$detailCodeCache)) {
+            $code = DB::table('detail_type_services')->where('id', $detailId)->value('code');
+            self::$detailCodeCache[$detailId] = is_string($code) && $code !== '' ? $code : null;
+        }
+
+        return self::$detailCodeCache[$detailId];
     }
 
     /**

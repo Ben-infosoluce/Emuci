@@ -32,7 +32,7 @@
                                             <FormLabel>Couleur du véhicule</FormLabel>
                                             <FormControl>
                                                 <Select v-bind="componentField" autocomplete="couleurVehicule" v-model="form.couleurVehicule
-                                                    " :disabled="!selected.includes('10')">
+                                                    " :disabled="!canEditVehicleField('10')">
                                                     <SelectTrigger class="w-full">
                                                         <SelectValue placeholder="Sélectionner une couleur" />
                                                     </SelectTrigger>
@@ -66,7 +66,7 @@
                                             <FormLabel>Carrosserie</FormLabel>
                                             <FormControl>
                                                 <Input placeholder="Berline" v-bind="componentField"
-                                                    :disabled="!selected.includes('22')" autocomplete="carrosserie"
+                                                    :disabled="!canEditVehicleField('22')" autocomplete="carrosserie"
                                                     v-model="form.carrosserie" />
                                             </FormControl>
                                             <FormMessage />
@@ -79,7 +79,7 @@
                                             <FormLabel>Type Techniques</FormLabel>
                                             <FormControl>
                                                 <Input placeholder="type Technique" v-bind="componentField"
-                                                    :disabled="!selected.includes('19')" autocomplete="typeTechnique"
+                                                    :disabled="!canEditVehicleField('19')" autocomplete="typeTechnique"
                                                     v-model="form.typeTechnique" />
                                             </FormControl>
                                             <FormMessage />
@@ -94,7 +94,7 @@
                                             <FormLabel>Usage</FormLabel>
                                             <FormControl>
                                                 <Select v-bind="componentField" autocomplete="couleurVehicule"
-                                                    v-model="form.usage" :disabled="!selected.includes('25')">
+                                                    v-model="form.usage" :disabled="!canEditVehicleField('25')">
                                                     <SelectTrigger class="w-full">
                                                         <SelectValue placeholder="Sélectionner l'usage" />
                                                     </SelectTrigger>
@@ -118,7 +118,7 @@
                                             <FormLabel>Sources d’énergie</FormLabel>
                                             <FormControl>
                                                 <Select v-bind="componentField" autocomplete="sourcesEnergie"
-                                                    :disabled="!selected.includes('16')" v-model="form.sourcesEnergie
+                                                    :disabled="!canEditVehicleField('16')" v-model="form.sourcesEnergie
                                                         ">
                                                     <SelectTrigger class="w-full">
                                                         <SelectValue placeholder="Sélectionner une Source d’énergie" />
@@ -147,7 +147,7 @@
                                             <FormLabel>Code de région *</FormLabel>
                                             <FormControl>
                                                 <Select v-bind="componentField" v-model="form.codeRegion"
-                                                    :disabled="!selected.includes('28')">
+                                                    :disabled="!canEditVehicleField('28')">
                                                     <SelectTrigger class="w-full">
                                                         <SelectValue placeholder="Sélectionner le code de région" />
                                                     </SelectTrigger>
@@ -172,9 +172,9 @@
                             </div>
 
                             <!-- a revoir -->
-                            <div v-show="mutation">
+                            <div v-show="ownerModification">
                                 <h1 class="text-md font-semibold mt-14">
-                                    Changement de propriétaire : MUTATION
+                                    {{ mutation ? 'Changement de propriétaire : MUTATION' : 'Modification des informations du propriétaire et du véhicule' }}
                                 </h1>
                                 <div class="grid gap-3 md:grid-cols-2 md:gap-10 lg:grid-cols-3 mt-6">
                                     <!-- type -->
@@ -364,7 +364,7 @@
                             </div>
 
                             <!-- Informations de l'entreprise -->
-                            <div v-show="form.typePersonne != 'Physique' && mutation
+                            <div v-show="form.typePersonne != 'Physique' && ownerModification
                                 " class="mt-10">
                                 <h3 class="text-md font-semibold mb-6">
                                     Informations de l'entreprise
@@ -495,7 +495,7 @@
                                             <p>
                                                 <strong>
                                                     <span v-if="
-                                                        mutation &&
+                                                        ownerModification &&
                                                         formDataSummary.sex !==
                                                         data.civilite
                                                     ">Nouvelle</span>
@@ -503,7 +503,7 @@
                                                 </strong>
                                                 <samp :class="{
                                                     'text-[#ca7600]':
-                                                        mutation &&
+                                                        ownerModification &&
                                                         formDataSummary.sex !==
                                                         data.civilite,
                                                 }">
@@ -511,7 +511,7 @@
                                                 </samp>
                                             </p>
                                             <p v-if="
-                                                mutation &&
+                                                ownerModification &&
                                                 formDataSummary.sex !==
                                                 data.civilite
                                             ">
@@ -524,7 +524,7 @@
                                             <p>
                                                 <strong>
                                                     <span v-if="
-                                                        mutation &&
+                                                        ownerModification &&
                                                         formDataSummary.lastname !==
                                                         data.lastname
                                                     ">Nouveau</span>
@@ -532,7 +532,7 @@
                                                 </strong>
                                                 <samp :class="{
                                                     'text-[#ca7600]':
-                                                        mutation &&
+                                                        ownerModification &&
                                                         formDataSummary.lastname !==
                                                         data.lastname,
                                                 }">
@@ -542,7 +542,7 @@
                                                 </samp>
                                             </p>
                                             <p v-if="
-                                                mutation &&
+                                                ownerModification &&
                                                 formDataSummary.lastname !==
                                                 data.lastname
                                             ">
@@ -555,7 +555,7 @@
                                             <p>
                                                 <strong>
                                                     <span v-if="
-                                                        mutation &&
+                                                        ownerModification &&
                                                         formDataSummary.firstname !==
                                                         data.firstname
                                                     ">Nouveau</span>
@@ -563,7 +563,7 @@
                                                 </strong>
                                                 <samp :class="{
                                                     'text-[#ca7600]':
-                                                        mutation &&
+                                                        ownerModification &&
                                                         formDataSummary.firstname !==
                                                         data.firstname,
                                                 }">
@@ -573,7 +573,7 @@
                                                 </samp>
                                             </p>
                                             <p v-if="
-                                                mutation &&
+                                                ownerModification &&
                                                 formDataSummary.firstname !==
                                                 data.firstname
                                             ">
@@ -586,7 +586,7 @@
                                             <p>
                                                 <strong>
                                                     <span v-if="
-                                                        mutation &&
+                                                        ownerModification &&
                                                         formDataSummary.email !==
                                                         data.email
                                                     ">Nouvel</span>
@@ -594,7 +594,7 @@
                                                 </strong>
                                                 <samp :class="{
                                                     'text-[#ca7600]':
-                                                        mutation &&
+                                                        ownerModification &&
                                                         formDataSummary.email !==
                                                         data.email,
                                                 }">
@@ -602,7 +602,7 @@
                                                 </samp>
                                             </p>
                                             <p v-if="
-                                                mutation &&
+                                                ownerModification &&
                                                 formDataSummary.email !==
                                                 data.email
                                             ">
@@ -615,7 +615,7 @@
                                             <p>
                                                 <strong>
                                                     <span v-if="
-                                                        mutation &&
+                                                        ownerModification &&
                                                         formDataSummary.adresse !==
                                                         data.adresse
                                                     ">Nouvelle</span>
@@ -623,7 +623,7 @@
                                                 </strong>
                                                 <samp :class="{
                                                     'text-[#ca7600]':
-                                                        mutation &&
+                                                        ownerModification &&
                                                         formDataSummary.adresse !==
                                                         data.adresse,
                                                 }">
@@ -633,7 +633,7 @@
                                                 </samp>
                                             </p>
                                             <p v-if="
-                                                mutation &&
+                                                ownerModification &&
                                                 formDataSummary.adresse !==
                                                 data.adresse
                                             ">
@@ -646,7 +646,7 @@
                                             <p>
                                                 <strong>
                                                     <span v-if="
-                                                        mutation &&
+                                                        ownerModification &&
                                                         formDataSummary.villeNaissance !==
                                                         data.villeNaissance
                                                     ">Nouvelle</span>
@@ -654,7 +654,7 @@
                                                 </strong>
                                                 <samp :class="{
                                                     'text-[#ca7600]':
-                                                        mutation &&
+                                                        ownerModification &&
                                                         formDataSummary.villeNaissance !==
                                                         data.villeNaissance,
                                                 }">
@@ -664,7 +664,7 @@
                                                 </samp>
                                             </p>
                                             <p v-if="
-                                                mutation &&
+                                                ownerModification &&
                                                 formDataSummary.villeNaissance !==
                                                 data.villeNaissance
                                             ">
@@ -678,7 +678,7 @@
                                             <p>
                                                 <strong>
                                                     <span v-if="
-                                                        mutation &&
+                                                        ownerModification &&
                                                         formDataSummary.DateNaissance !==
                                                         data.DateNaissance
                                                     ">Nouvelle</span>
@@ -686,7 +686,7 @@
                                                 </strong>
                                                 <samp :class="{
                                                     'text-[#ca7600]':
-                                                        mutation &&
+                                                        ownerModification &&
                                                         formDataSummary.DateNaissance !==
                                                         data.DateNaissance,
                                                 }">
@@ -696,7 +696,7 @@
                                                 </samp>
                                             </p>
                                             <p v-if="
-                                                mutation &&
+                                                ownerModification &&
                                                 formDataSummary.DateNaissance !==
                                                 data.DateNaissance
                                             ">
@@ -710,7 +710,7 @@
                                             <p>
                                                 <strong>
                                                     <span v-if="
-                                                        mutation &&
+                                                        ownerModification &&
                                                         formDataSummary.phone !==
                                                         data.phone
                                                     ">Nouveau</span>
@@ -718,7 +718,7 @@
                                                 </strong>
                                                 <samp :class="{
                                                     'text-[#ca7600]':
-                                                        mutation &&
+                                                        ownerModification &&
                                                         formDataSummary.phone !==
                                                         data.phone,
                                                 }">
@@ -726,7 +726,7 @@
                                                 </samp>
                                             </p>
                                             <p v-if="
-                                                mutation &&
+                                                ownerModification &&
                                                 formDataSummary.phone !==
                                                 data.phone
                                             ">
@@ -762,7 +762,7 @@
                                             <!-- Couleur (ID: 4) -->
                                             <p>
                                                 <strong>
-                                                    <span v-if="selected.includes('10') &&
+                                                    <span v-if="canEditVehicleField('10') &&
                                                         formDataSummary.couleurVehicule != data.couleurVehicule">
                                                         Nouvelle
                                                     </span>
@@ -770,14 +770,14 @@
                                                 </strong>
                                                 <samp :class="{
                                                     'text-[#ca7600]':
-                                                        selected.includes('10') &&
+                                                        canEditVehicleField('10') &&
                                                         formDataSummary.couleurVehicule != data.couleurVehicule
                                                 }">
                                                     {{ formDataSummary.couleurVehicule }}
                                                 </samp>
                                             </p>
 
-                                            <p v-if="selected.includes('10') &&
+                                            <p v-if="canEditVehicleField('10') &&
                                                 formDataSummary.couleurVehicule != data.couleurVehicule">
                                                 <strong>Ancienne Couleur : </strong>
                                                 <samp class="text-[#ca7600]">
@@ -788,7 +788,7 @@
                                             <!-- Carrosserie (ID: 8) -->
                                             <p>
                                                 <strong>
-                                                    <span v-if="selected.includes('22') &&
+                                                    <span v-if="canEditVehicleField('22') &&
                                                         formDataSummary.carrosserie != data.carrosserie">
                                                         Nouvelle
                                                     </span>
@@ -796,14 +796,14 @@
                                                 </strong>
                                                 <samp :class="{
                                                     'text-[#ca7600]':
-                                                        selected.includes('22') &&
+                                                        canEditVehicleField('22') &&
                                                         formDataSummary.carrosserie != data.carrosserie
                                                 }">
                                                     {{ formDataSummary.carrosserie }}
                                                 </samp>
                                             </p>
 
-                                            <p v-if="selected.includes('22') &&
+                                            <p v-if="canEditVehicleField('22') &&
                                                 formDataSummary.carrosserie != data.carrosserie">
                                                 <strong>Ancienne Carrosserie :</strong>
                                                 <samp class="text-[#ca7600]">
@@ -814,7 +814,7 @@
                                             <!-- Type Technique (ID: 7) -->
                                             <p>
                                                 <strong>
-                                                    <span v-if="selected.includes('19') &&
+                                                    <span v-if="canEditVehicleField('19') &&
                                                         formDataSummary.typeTechnique != data.typeTechnique">
                                                         Nouveau
                                                     </span>
@@ -822,14 +822,14 @@
                                                 </strong>
                                                 <samp :class="{
                                                     'text-[#ca7600]':
-                                                        selected.includes('19') &&
+                                                        canEditVehicleField('19') &&
                                                         formDataSummary.typeTechnique != data.typeTechnique
                                                 }">
                                                     {{ formDataSummary.typeTechnique }}
                                                 </samp>
                                             </p>
 
-                                            <p v-if="selected.includes('19') &&
+                                            <p v-if="canEditVehicleField('19') &&
                                                 formDataSummary.typeTechnique != data.typeTechnique">
                                                 <strong>Ancien Type technique :</strong>
                                                 <samp class="text-[#ca7600]">
@@ -840,7 +840,7 @@
                                             <!-- Usage (ID: 9) -->
                                             <p>
                                                 <strong>
-                                                    <span v-if="selected.includes('25') &&
+                                                    <span v-if="canEditVehicleField('25') &&
                                                         formDataSummary.usage != data.usage">
                                                         Nouvel
                                                     </span>
@@ -848,14 +848,14 @@
                                                 </strong>
                                                 <samp :class="{
                                                     'text-[#ca7600]':
-                                                        selected.includes('25') &&
+                                                        canEditVehicleField('25') &&
                                                         formDataSummary.usage != data.usage
                                                 }">
                                                     {{ formDataSummary.usage }}
                                                 </samp>
                                             </p>
 
-                                            <p v-if="selected.includes('25') &&
+                                            <p v-if="canEditVehicleField('25') &&
                                                 formDataSummary.usage != data.usage">
                                                 <strong>Ancien Usage :</strong>
                                                 <samp class="text-[#ca7600]">
@@ -866,7 +866,7 @@
                                             <!-- Sources d’énergie (ID: 6) -->
                                             <p>
                                                 <strong>
-                                                    <span v-if="selected.includes('16') &&
+                                                    <span v-if="canEditVehicleField('16') &&
                                                         formDataSummary.sourcesEnergie != data.sourcesEnergie">
                                                         Nouvelles
                                                     </span>
@@ -874,14 +874,14 @@
                                                 </strong>
                                                 <samp :class="{
                                                     'text-[#ca7600]':
-                                                        selected.includes('16') &&
+                                                        canEditVehicleField('16') &&
                                                         formDataSummary.sourcesEnergie != data.sourcesEnergie
                                                 }">
                                                     {{ formDataSummary.sourcesEnergie }}
                                                 </samp>
                                             </p>
 
-                                            <p v-if="selected.includes('16') &&
+                                            <p v-if="canEditVehicleField('16') &&
                                                 formDataSummary.sourcesEnergie != data.sourcesEnergie">
                                                 <strong>Anciennes Sources d’énergie :</strong>
                                                 <samp class="text-[#ca7600]">
@@ -892,7 +892,7 @@
                                             <!-- Code Région (ID: 10) -->
                                             <p>
                                                 <strong>
-                                                    <span v-if="selected.includes('28') &&
+                                                    <span v-if="canEditVehicleField('28') &&
                                                         formDataSummary.codeRegion != data.codeRegion">
                                                         Nouveau
                                                     </span>
@@ -900,14 +900,14 @@
                                                 </strong>
                                                 <samp :class="{
                                                     'text-[#ca7600]':
-                                                        selected.includes('28') &&
+                                                        canEditVehicleField('28') &&
                                                         formDataSummary.codeRegion != data.codeRegion
                                                 }">
                                                     {{ formDataSummary.codeRegion }}
                                                 </samp>
                                             </p>
 
-                                            <p v-if="selected.includes('28') &&
+                                            <p v-if="canEditVehicleField('28') &&
                                                 formDataSummary.codeRegion != data.codeRegion">
                                                 <strong>Ancien Code de Région :</strong>
                                                 <samp class="text-[#ca7600]">
@@ -968,7 +968,7 @@
                                             <p>
                                                 <strong>
                                                     <span v-if="
-                                                        mutation &&
+                                                        ownerModification &&
                                                         formDataSummary.nomEntreprise !==
                                                         data.nomEntreprise
                                                     ">Nouveau</span>
@@ -976,7 +976,7 @@
                                                 </strong>
                                                 <samp :class="{
                                                     'text-[#ca7600]':
-                                                        mutation &&
+                                                        ownerModification &&
                                                         formDataSummary.nomEntreprise !==
                                                         data.nomEntreprise,
                                                 }">
@@ -986,7 +986,7 @@
                                                 </samp>
                                             </p>
                                             <p v-if="
-                                                mutation &&
+                                                ownerModification &&
                                                 formDataSummary.nomEntreprise !==
                                                 data.nomEntreprise
                                             ">
@@ -1002,7 +1002,7 @@
                                             <p>
                                                 <strong>
                                                     <span v-if="
-                                                        mutation &&
+                                                        ownerModification &&
                                                         formDataSummary.registreCommerce !==
                                                         data.registreCommerce
                                                     ">Nouveau</span>
@@ -1010,7 +1010,7 @@
                                                 </strong>
                                                 <samp :class="{
                                                     'text-[#ca7600]':
-                                                        mutation &&
+                                                        ownerModification &&
                                                         formDataSummary.registreCommerce !==
                                                         data.registreCommerce,
                                                 }">
@@ -1020,7 +1020,7 @@
                                                 </samp>
                                             </p>
                                             <p v-if="
-                                                mutation &&
+                                                ownerModification &&
                                                 formDataSummary.registreCommerce !==
                                                 data.registreCommerce
                                             ">
@@ -1034,7 +1034,7 @@
                                             <p>
                                                 <strong>
                                                     <span v-if="
-                                                        mutation &&
+                                                        ownerModification &&
                                                         formDataSummary.representantLegal !==
                                                         data.representantLegal
                                                     ">Nouveau</span>
@@ -1042,7 +1042,7 @@
                                                 </strong>
                                                 <samp :class="{
                                                     'text-[#ca7600]':
-                                                        mutation &&
+                                                        ownerModification &&
                                                         formDataSummary.representantLegal !==
                                                         data.representantLegal,
                                                 }">
@@ -1052,7 +1052,7 @@
                                                 </samp>
                                             </p>
                                             <p v-if="
-                                                mutation &&
+                                                ownerModification &&
                                                 formDataSummary.representantLegal !==
                                                 data.representantLegal
                                             ">
@@ -1067,7 +1067,7 @@
                                             <p>
                                                 <strong>
                                                     <span v-if="
-                                                        mutation &&
+                                                        ownerModification &&
                                                         formDataSummary.numeroTelephone !==
                                                         data.numeroTelephone
                                                     ">Nouveau</span>
@@ -1075,7 +1075,7 @@
                                                 </strong>
                                                 <samp :class="{
                                                     'text-[#ca7600]':
-                                                        mutation &&
+                                                        ownerModification &&
                                                         formDataSummary.numeroTelephone !==
                                                         data.numeroTelephone,
                                                 }">
@@ -1085,7 +1085,7 @@
                                                 </samp>
                                             </p>
                                             <p v-if="
-                                                mutation &&
+                                                ownerModification &&
                                                 formDataSummary.numeroTelephone !==
                                                 data.numeroTelephone
                                             ">
@@ -1099,7 +1099,7 @@
                                             <p>
                                                 <strong>
                                                     <span v-if="
-                                                        mutation &&
+                                                        ownerModification &&
                                                         formDataSummary.compteContribuable !==
                                                         data.compteContribuable
                                                     ">Nouveau</span>
@@ -1107,7 +1107,7 @@
                                                 </strong>
                                                 <samp :class="{
                                                     'text-[#ca7600]':
-                                                        mutation &&
+                                                        ownerModification &&
                                                         formDataSummary.compteContribuable !==
                                                         data.compteContribuable,
                                                 }">
@@ -1117,7 +1117,7 @@
                                                 </samp>
                                             </p>
                                             <p v-if="
-                                                mutation &&
+                                                ownerModification &&
                                                 formDataSummary.compteContribuable !==
                                                 data.compteContribuable
                                             ">
@@ -1130,7 +1130,7 @@
                                             <p>
                                                 <strong>
                                                     <span v-if="
-                                                        mutation &&
+                                                        ownerModification &&
                                                         formDataSummary.professionRepresantant !==
                                                         data.professionRepresantant
                                                     ">Nouvelle</span>
@@ -1139,7 +1139,7 @@
                                                 </strong>
                                                 <samp :class="{
                                                     'text-[#ca7600]':
-                                                        mutation &&
+                                                        ownerModification &&
                                                         formDataSummary.professionRepresantant !==
                                                         data.professionRepresantant,
                                                 }">
@@ -1149,7 +1149,7 @@
                                                 </samp>
                                             </p>
                                             <p v-if="
-                                                mutation &&
+                                                ownerModification &&
                                                 formDataSummary.professionRepresantant !==
                                                 data.professionRepresantant
                                             ">
@@ -1256,8 +1256,23 @@ const modeles = ref([]);
 const selectedMarqueId = ref("");
 const selectedModeleId = ref("");
 const selected = ref([]); // IDs des services sélectionnés
+const selectedCodes = ref([]); // Codes des services sélectionnés (MORE1, MORE2, ...)
 const mutation = ref(null); // ID de la mutation
 const showSummary = ref(false);
+
+// Services de modification post-immatriculation : ils donnent accès à la
+// modification des informations du propriétaire ET du véhicule.
+const isModificationDossier = computed(() =>
+    selectedCodes.value.includes("MORE1") || selectedCodes.value.includes("MORE2")
+);
+
+// Le bloc propriétaire est affiché pour une mutation ou une modification.
+const ownerModification = computed(() => !!mutation.value || isModificationDossier.value);
+
+// Un champ véhicule est éditable si son service dédié est sélectionné, ou si
+// le dossier est une modification globale (propriétaire + véhicule).
+const canEditVehicleField = (serviceId) =>
+    selected.value.includes(serviceId) || isModificationDossier.value;
 
 // Données statiques
 const types = ["Physique", "Morale Simple", "Morale Transport", "Morale Diplomatic", "Morale Institution", "Morale Gouv"];
@@ -1340,15 +1355,13 @@ const isEntrepriseType = () => {
     return tp && tp !== "Physique";
 };
 
-// Les informations client ne sont obligatoires que si personne physique ET mutation
+// Les informations client sont obligatoires si personne physique ET mutation
+// (ou modification globale du propriétaire et du véhicule).
 const isClientRequired = () => {
     if (isEntrepriseType()) {
         return false;
     }
-    if (!mutation.value) {
-        return false;
-    }
-    return true;
+    return ownerModification.value;
 };
 
 // Schéma de validation avec Zod
@@ -1564,17 +1577,26 @@ onMounted(async () => {
 
     const params = new URLSearchParams(window.location.search);
     const ids = [];
+    const codes = [];
 
     // Parcourir tous les paramètres
     params.forEach((value, key) => {
         // Vérifier si le paramètre est un ID de service (ex: selected[0][id], selected[1][id], etc.)
-        const match = key.match(/^selected\[\d+]\[id]$/);
-        if (match) {
+        const matchId = key.match(/^selected\[\d+]\[id]$/);
+        if (matchId) {
             ids.push(decodeURIComponent(value)); // Ajouter l'ID à la liste
+        }
+
+        // Le code du service permet d'identifier les modifications globales
+        // (MORE1 / MORE2) sans dépendre de leur ID en base.
+        const matchCode = key.match(/^selected\[\d+]\[code]$/);
+        if (matchCode) {
+            codes.push(decodeURIComponent(value));
         }
     });
 
     selected.value = ids; // selected.value contient maintenant ["4", "9", "8", "11"]
+    selectedCodes.value = codes;
     getTypeService();
 
 

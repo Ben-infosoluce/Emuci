@@ -4172,6 +4172,11 @@ class PdcController extends Controller
         $typeServices = DB::table('detail_type_services')
             ->where('id_service', 3)
             ->whereNotIn('id', ['10', '25', "28"])
+            // Les modifications globales (MORE1/MORE2) sont réservées au
+            // parcours Post-immatriculation, pas au Duplicata > Post.
+            ->where(function ($q) {
+                $q->whereNull('code')->orWhereNotIn('code', ['MORE1', 'MORE2']);
+            })
             ->get();
 
         return inertia('Pdc/Duplicata/newPost', ['typeServices' => $typeServices, 'vin' => $vin ?? null]);
