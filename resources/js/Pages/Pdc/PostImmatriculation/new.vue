@@ -17,19 +17,53 @@
                 <div class="p-6 bg-white rounded-xl  mt-8 m-5">
                     <h2 class="text-lg font-semibold mb-6">Sélectionner les types de services</h2>
 
+                    <!-- Cadre 1 : services de post-immatriculation -->
+                    <h3 class="text-md font-semibold mb-4">Services de post-immatriculation</h3>
+
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                        <div v-for="(option, index) in options" :key="index"
-                            class="group rounded-xl border transition-all cursor-pointer hover:shadow-xl shadow p-10"
-                            :class="selected.includes(option) ? 'border-gray-300 bg-muted' : 'border-muted hover:border-gray-100'"
+                        <div v-for="(option, index) in regularOptions" :key="option.id ?? index"
+                            class="group rounded-xl border transition-all shadow p-10"
+                            :class="[
+                                selected.includes(option) ? 'border-gray-300 bg-muted' : 'border-muted hover:border-gray-100',
+                                hasModificationSelection ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:shadow-xl'
+                            ]"
                             @click="toggleSelection(option)">
                             <div class="flex items-start space-x-3 p-4 ">
-                                <Checkbox :checked="selected.includes(option)" @change="toggleSelection(option)" />
+                                <Checkbox :checked="selected.includes(option)" :disabled="hasModificationSelection" />
                                 <Label class="text-sm font-medium text-gray-900">
                                     {{ option.element_facturation }}
                                 </Label>
                             </div>
                         </div>
 
+                    </div>
+
+                    <!-- Cadre 2 : modifications exclusives -->
+                    <div v-if="modificationOptions.length" class="mt-10 rounded-xl border-2 border-dashed border-[#ca7600]/60 bg-[#ca7600]/5 p-6">
+                        <div class="mb-5">
+                            <h3 class="text-md font-semibold">Modifications</h3>
+                            <p class="text-sm text-gray-600">
+                                Un seul choix possible. Ces services ne peuvent pas être combinés
+                                avec les services de post-immatriculation ci-dessus.
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-8">
+                            <div v-for="option in modificationOptions" :key="option.id"
+                                class="group rounded-xl border transition-all shadow p-10"
+                                :class="[
+                                    selected.includes(option) ? 'border-gray-300 bg-muted' : 'border-muted bg-white',
+                                    isModificationDisabled(option) ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:shadow-xl hover:border-gray-100'
+                                ]"
+                                @click="toggleSelection(option)">
+                                <div class="flex items-start space-x-3 p-4 ">
+                                    <Checkbox :checked="selected.includes(option)" :disabled="isModificationDisabled(option)" />
+                                    <Label class="text-sm font-medium text-gray-900">
+                                        {{ option.element_facturation }}
+                                    </Label>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <div class="flex  justify-end mt-5">
                         <Button @click="getTypeService" class="justify-content-end">
@@ -179,16 +213,53 @@ const showRechercheVin = ref(false)
 const selected = ref([])
 const mutation = ref(null);
 
-// new service// Simuler composants shadcn
+// ── Services de modification (MORE1 / MORE2) ────────────────────────────────
+// Ils sont affichés dans un cadre séparé et sont exclusifs :
+//   * un seul service de modification à la fois (MORE1 OU MORE2) ;
+//   * impossibles à combiner avec les services de post-immatriculation.
+const MODIFICATION_CODES = ['MORE1', 'MORE2'];
+
+const isModificationOption = (option) =>
+    MODIFICATION_CODES.includes(String(option?.code ?? '').toUpperCase());
+
+const regularOptions = computed(() => options.value.filter(option => !isModificationOption(option)));
+const modificationOptions = computed(() => options.value.filter(option => isModificationOption(option)));
+
+const hasRegularSelection = computed(() => selected.value.some(option => !isModificationOption(option)));
+const hasModificationSelection = computed(() => selected.value.some(option => isModificationOption(option)));
+
+const isModificationDisabled = (option) => {
+    if (hasRegularSelection.value) {
+        return true;
+    }
+
+    return hasModificationSelection.value && !selected.value.includes(option);
+};
 
 const toggleSelection = (option) => {
+    const isModification = isModificationOption(option);
+
+    if (isModification && hasRegularSelection.value) {
+        toast.error("Désélectionnez d'abord les services de post-immatriculation.");
+        return;
+    }
+
+    if (!isModification && hasModificationSelection.value) {
+        toast.error("Désélectionnez d'abord le service de modification sélectionné.");
+        return;
+    }
+
+    if (isModification && hasModificationSelection.value && !selected.value.includes(option)) {
+        toast.error("Un seul service de modification peut être sélectionné.");
+        return;
+    }
+
     if (selected.value.includes(option)) {
         selected.value = selected.value.filter(o => o !== option)
         console.log('Option retirée:', option);
     } else {
         selected.value.push(option)
         console.log('Option ajoutée:', option);
-
     }
 }
 
